@@ -34,8 +34,8 @@ def test_create_bibtex_data_formats_one_entry(handler):
 
 def test_create_bibtex_data_formats_multiple_entries(handler):
     entries = [
-        {"id": 1, "reftype": "book", "title": "First"},
-        {"id": 2, "reftype": "article", "title": "Second"},
+        {"id": 1, "tag": "123", "reftype": "book", "title": "First"},
+        {"id": 2, "tag": "abc", "reftype": "article", "title": "Second"},
     ]
 
     result = handler.create_bibtex_data(entries)
