@@ -41,11 +41,11 @@ class BibTeXHandler:
 
         for entry in entries:
             reftype = entry['reftype']
-            id = entry['tag']
+            id = entry['id']
 
             content = ""
             for key, value in entry.items():
-                if key not in ["id", "reftype", "tag"]:
+                if key not in ["id"]:
                     content += f"    {key} = {{{value}}},\n"
 
             output += f"""@{reftype}{{{id}\n{content}}}\n"""
