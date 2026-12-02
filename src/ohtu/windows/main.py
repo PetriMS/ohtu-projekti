@@ -39,6 +39,9 @@ class MainWindow(QMainWindow):
         _ = self.editbar.clear_button.clicked.connect(self.on_clear)
 
         self.viewbar = ViewBar()
+        self.viewbar.set_categories(
+            [str(row["category"]) for row in self.database.get_categories()]
+        )
 
         top_split = QHBoxLayout()
         top_split.addWidget(self.editbar, 1)
