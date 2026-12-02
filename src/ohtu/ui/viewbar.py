@@ -17,3 +17,7 @@ class ViewBar(QWidget):
 
         self.setLayout(layout)
 
+    def set_categories(self, categories: list[str]) -> None:
+        self.category_input.clear()
+        self.category_input.addItem("ALL")
+        self.category_input.addItems(categories)
