@@ -32,35 +32,20 @@ class BibTeXHandler:
         Create BibTeX data from database entries (rows)
         """
 
-        # self.validate(data) # TODO: DOESNT WORK
-
         output = ""
-
-        # DB keys
-        # keys = ["id", "author", "title", "journal", "year", "doi"]
 
         for entry in entries:
             reftype = entry['reftype']
-            id = entry['id']
+            tag = entry['tag']
 
             content = ""
             for key, value in entry.items():
-                if key not in ["id"]:
+                if key not in ["id", "reftype", "tag"]:
                     content += f"    {key} = {{{value}}},\n"
 
-            output += f"""@{reftype}{{{id}\n{content}}}\n"""
+            output += f"""@{reftype}{{{tag}\n{content}}}\n"""
 
         return output
-
-    def validate(self, data: dict):
-        """
-        TODO TODO TODO
-        Validoidaan data,
-        esim. key:ssa ei saa olla välilyöntejä tms.
-        """
-        if " " in data["key"]:
-            # TODO
-            raise ValueError("Key sisältää välilyöntejä")
 
     def save_to_file(self, bibtex_data: str, filepath: str):
         """
