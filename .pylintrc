@@ -1,7 +1,27 @@
-[MASTER]
+[MAIN]
+ignored-modules=PyQt6.QtWidgets,PyQt6.QtGui
 extension-pkg-allow-list=PyQt6
 persistent=no
+ignore=tests
 
-[MESSAGES CONTROL]
-disable=all
-enable=E,F,W
+[MESSAGE CONTROL]
+disable=no-name-in-module,
+        fixme,
+        redefined-builtin,
+        redefined-outer-name,
+        unspecified-encoding,
+        unused-variable,
+        missing-function-docstring,
+        missing-module-docstring,
+        missing-class-docstring,
+        trailing-whitespace,
+        too-many-instance-attributes,
+        too-many-arguments,
+        too-many-positional-arguments,
+        too-few-public-methods,
+        unnecessary-semicolon,
+        trailing-newlines,
+        line-too-long,
+        inconsistent-return-statements,
+        wrong-import-order
+
