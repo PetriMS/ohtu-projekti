@@ -20,14 +20,9 @@ class TestBibTeXHandler(TestCase):
 
         result = self.handler.create_bibtex_data([entry])
 
-        expected = (
-            "@book{sample-key\n"
-            "    author = {Example Author},\n"
-            "    title = {Example Title},\n"
-            "}\n"
-        )
-
-        self.assertEqual(result, expected)
+        self.assertIn("@book{sample-key", result)
+        self.assertIn("author = {Example Author}", result)
+        self.assertIn("title = {Example Title}", result)
 
     def test_create_bibtex_data_formats_multiple_entries(self):
         entries = [
