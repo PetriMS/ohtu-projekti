@@ -16,6 +16,7 @@ Esimerkki dataa:
 
 from modules.io_handler import IOHandler
 from typing import final
+import bibtexparser
 
 
 @final
@@ -34,16 +35,51 @@ class BibTeXHandler:
 
         output = ""
 
-        for entry in entries:
-            reftype = entry['reftype']
-            tag = entry['tag']
+        # for entry in entries:
+        #     reftype = entry['reftype']
+        #     tag = entry['tag']
 
-            content = ""
+        #     content = ""
+        #     for key, value in entry.items():
+        #         if key not in ["id", "reftype", "tag"]:
+        #             content += f"    {key} = {{{value}}},\n"
+
+        #     output += f"""@{reftype}{{{tag}\n{content}}}\n"""
+
+        library = bibtexparser.Library()
+        for entry in entries:
+            fields = []
             for key, value in entry.items():
                 if key not in ["id", "reftype", "tag"]:
-                    content += f"    {key} = {{{value}}},\n"
+                    fields.append(bibtexparser.model.Field(key, value))
 
-            output += f"""@{reftype}{{{tag}\n{content}}}\n"""
+            dataentry = bibtexparser.model.Entry(
+                entry['reftype'], entry['tag'], fields)
+            library.add(dataentry)
+
+        output = bibtexparser.write_string(library)
+
+        return output
+
+    def import_bibtex_data(self, bibtex: str) -> list[dict[str, str | int | None]]:
+        output = []
+
+        # RegEx magic; UNUSED
+        # pattern = re.compile(r"^@([a-z]+){([a-zA-Z0-9]+),\n", flags=re.MULTILINE)
+        # output = re.findall(pattern, bibtex)
+
+        library = bibtexparser.parse_string(bibtex)
+
+        for entry in library.entries:
+            data = {
+                'tag': entry.key,
+                'reftype': entry.entry_type
+            }
+
+            for field in entry.fields:
+                data[field.key] = field.value
+
+            output.append(data)
 
         return output
 
@@ -56,14 +92,20 @@ class BibTeXHandler:
 
 # Testi kehitysympäristössä
 if __name__ == "__main__":
-    from modules.database import OhtuDatabase
-    db = OhtuDatabase()
+    # from modules.database import OhtuDatabase
+    # db = OhtuDatabase()
     io = IOHandler()
     handler = BibTeXHandler(io)
 
-    viittaukset = db.get_references()
-    print(viittaukset)
-    print()
+    # viittaukset = db.get_references()
+    # print(viittaukset)
+    # print()
 
-    bibtex = handler.create_bibtex_data(viittaukset)
-    io.console_print(bibtex)
+    # bibtex = handler.create_bibtex_data(viittaukset)
+    # io.console_print(bibtex)
+
+    bibtex = io.read_file("bibtex_large.bib")
+    data: list[dict[str, str | int | None]] = handler.import_bibtex_data(bibtex)
+    for entry in data:
+        io.console_print(entry)
+        io.console_print("")
