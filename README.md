@@ -6,10 +6,6 @@ Ohjelmistotuotanto-kurssin miniprojekti, ryhmä 6
 
 Unit-test coverage (`src/modules`): **61%** · [HTML report from the latest CI run](https://github.com/xNPx3/ohtu-projekti/actions/workflows/main.yml?query=branch%3Amain)
 
-## IF 4H isn't up.
-
-- [ ] When the add button is pressed we should take the current fields from the `SourceEditor` and then do a database insert with those values. If possible refresh UI, so `SourceViewer` viewer shows the new result.
-
 ## Sovelluksen käyttö
 
 ![UI_kuva](UI_kuvat/UI_tavoite.png)
@@ -53,7 +49,7 @@ uv run ohtu
 ```
 
 ## Definition of Done
-Tiimin Definition of Done: [Definition of Done (Jira)](https://ohtu.atlassian.net/wiki/pages/resumedraft.action?draftId=458865)
+![Dofinition of Done kuva](UI_kuvat/DoD.png)
 
 ## Database
 
