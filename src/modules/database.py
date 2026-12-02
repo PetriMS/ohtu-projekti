@@ -76,12 +76,49 @@ class OhtuDatabase:
 
 
     def add_reference(self, reftype: str, tag: str, author: str, title: str,
-                      journal: str | None, year: int | None, doi: str | None) -> str | None:
+                      journal: str | None, year: int | None, doi: str | None, categories: list[str] | None = None) -> str | None:
         try:
             _ = self.cursor.execute("""
                 INSERT INTO reference (reftype, tag, author, title, journal, year, doi)
                 VALUES (?, ?, ?, ?, ?, ?, ?);""",
                 (reftype, tag, author, title, journal, year, doi))
+            reference_id = cast(int, self.cursor.lastrowid)
+            
+            if categories is None:
+                categories = []
+                
+            for category in categories:
+
+                self.cursor.execute(
+                    """
+                    INSERT OR IGNORE INTO categories(category)
+                    VALUES (?)
+                    """,
+                    (category,)
+                )
+
+                self.cursor.execute(
+                    """
+                    SELECT id
+                    FROM categories
+                    WHERE category = ?
+                    """,
+                    (category,)
+                )
+
+                row = self.cursor.fetchone()
+
+                if row is not None:
+
+                    self.cursor.execute(
+                        """
+                        INSERT OR IGNORE INTO reference_category
+                        (reference_id, category_id)
+                        VALUES (?, ?)
+                        """,
+                        (reference_id, row["id"])
+                    )
+
             self.conn.commit()
         except sqlite3.IntegrityError as e:
             return str(e)  # e.g. "UNIQUE constraint failed: reference.tag"
@@ -178,7 +215,6 @@ class OhtuDatabase:
         )
         data: list[sqlite3.Row] = self.cursor.fetchall()
         return [dict(row) for row in data]
-
 
 def init_database() -> None:
     # // Create the database table and add example references.
