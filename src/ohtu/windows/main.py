@@ -36,6 +36,7 @@ class MainWindow(QMainWindow):
         _ = self.editbar.save_button.clicked.connect(self.on_save)
         _ = self.editbar.new_button.clicked.connect(self.on_add)
         _ = self.editbar.uncheck_button.clicked.connect(self.on_uncheck)
+        _ = self.editbar.clear_button.clicked.connect(self.on_clear)
 
         self.viewbar = ViewBar()
 
@@ -80,6 +81,9 @@ class MainWindow(QMainWindow):
         file_menu.addAction(export_action)
 
         help_menu.addAction(about_action)
+
+    def on_clear(self) -> None:
+        self.editor.clear()
 
     def refresh(self) -> None:
         self.viewer.refresh(self.database.get_references())
