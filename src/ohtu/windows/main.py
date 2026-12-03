@@ -42,9 +42,7 @@ class MainWindow(QMainWindow):
         _ = self.editbar.clear_button.clicked.connect(self.on_clear)
 
         self.viewbar = ViewBar()
-        self.viewbar.set_categories(
-            [str(row["category"]) for row in self.database.get_categories()]
-        )
+        self.viewbar.set_categories(self.database.get_used_category_names())
 
         top_split = QHBoxLayout()
         top_split.addWidget(self.editbar, 1)
@@ -127,9 +125,7 @@ class MainWindow(QMainWindow):
         self.editor.clear()
 
     def refresh(self) -> None:
-        self.viewbar.set_categories(
-            [str(row["category"]) for row in self.database.get_categories()]
-        )
+        self.viewbar.set_categories(self.database.get_used_category_names())
         self.update_view()
 
     def update_view(self) -> None:
@@ -199,9 +195,6 @@ class MainWindow(QMainWindow):
                 imported += 1
 
         self.refresh()
-        self.viewbar.set_categories(
-            [str(row["category"]) for row in self.database.get_categories()]
-        )
         _ = QMessageBox.information(
             self, "Import BibTeX", f"Imported {imported} of {len(entries)} references."
         )
@@ -214,7 +207,6 @@ class MainWindow(QMainWindow):
         journal = (self.editor.journal_input.get_value() or "").strip()
         doi = (self.editor.doi_input.get_value() or "").strip()
         year = self.editor.year_input.get_value()
-        categories = (self.editor.categories_input.get_value() or "").strip()
 
         missing: list[str] = [
             name
@@ -238,7 +230,7 @@ class MainWindow(QMainWindow):
             journal=journal or None,
             year=year,
             doi=doi or None,
-            categories=categories,
+            categories=self.editor.category_names(),
         )
 
         if status:
@@ -290,6 +282,7 @@ class MainWindow(QMainWindow):
             journal=journal or None,
             year=year,
             doi=doi or None,
+            categories=self.editor.category_names(),
         )
 
         if status:
@@ -327,7 +320,8 @@ class MainWindow(QMainWindow):
 
     def on_selection_changed(self, current: QTreeWidgetItem | None, _previous: QTreeWidgetItem | None) -> None:
         if isinstance(current, Source):
-            self.editor.load_source(current)
+            categories = self.database.get_categories_for_reference(current.id)
+            self.editor.load_source(current, [str(row["category"]) for row in categories])
             self.editbar.selection()
         else:
             self.editor.clear()

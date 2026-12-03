@@ -154,3 +154,29 @@ def test_init_database_creates_example_references(tmp_path, monkeypatch):
         seeded_database.conn.close()
 
     assert {reference["tag"] for reference in references} == {"bell", "shannon"}
+
+
+def test_delete_reference_cleans_links_and_updates_filter(database):
+    add_reference(database, categories=["shared"])
+    add_reference(database, tag="second", doi=None, categories=["shared", "unique"])
+    deleted_id = database.get_references()[1]["id"]
+
+    database.delete_reference(deleted_id)
+    add_reference(database, tag="replacement", doi=None)
+
+    assert database.get_categories_for_reference(deleted_id) == []
+    assert database.get_used_category_names() == ["shared"]
+    assert {row["category"] for row in database.get_categories()} == {"shared", "unique"}
+
+
+def test_schema_setup_cleans_legacy_dangling_links(database):
+    add_reference(database, categories=["legacy"])
+    database.conn.execute("PRAGMA foreign_keys = OFF")
+    database.delete_reference(database.get_references()[0]["id"])
+    database.conn.execute("PRAGMA foreign_keys = ON")
+
+    database.create_table()
+    add_reference(database, tag="replacement")
+
+    assert database.get_used_category_names() == []
+    assert database.get_categories_for_reference(database.get_references()[0]["id"]) == []
