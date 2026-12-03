@@ -84,6 +84,7 @@ def test_update_reference_changes_all_editable_fields(database):
         journal=None,
         year=2025,
         doi="10.1234/updated",
+        details="publisher=self",
     )
 
     [reference] = database.get_references()
@@ -96,6 +97,7 @@ def test_update_reference_changes_all_editable_fields(database):
         "journal": None,
         "year": 2025,
         "doi": "10.1234/updated",
+        "details": "publisher=self",
     }
 
 

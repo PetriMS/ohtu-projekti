@@ -129,12 +129,12 @@ class MainWindow(QMainWindow):
         app.setStyleSheet(stylesheet.read_text(encoding="utf-8") if enabled else "")
         
     def set_light_theme(self, enabled: bool) -> None:
-            app = QApplication.instance()
-            if app is None:
-                return
+        app = QApplication.instance()
+        if app is None:
+            return
     
-            stylesheet = Path(__file__).resolve().parents[1] / "styles" / "light_theme.qss"
-            app.setStyleSheet(stylesheet.read_text(encoding="utf-8") if enabled else "")
+        stylesheet = Path(__file__).resolve().parents[1] / "styles" / "light_theme.qss"
+        app.setStyleSheet(stylesheet.read_text(encoding="utf-8") if enabled else "")
 
     def on_clear(self) -> None:
         self.editor.clear()
@@ -180,7 +180,11 @@ class MainWindow(QMainWindow):
         if not path:
             return
 
-        entries = self.handler.import_bibtex_data(self.handler.io.read_file(path))
+        data = self.handler.io.read_file(path)
+        self.import_data(data)
+
+    def import_data(self, data: str) -> None:
+        entries = self.handler.import_bibtex_data(data)
         imported = 0
         for entry in entries:
             tag = str(entry.get("tag", "")).strip()
@@ -196,6 +200,13 @@ class MainWindow(QMainWindow):
                 for category in str(entry.get("keywords", "")).split(",")
                 if category.strip()
             ]
+
+            # All the other details
+            details = ""
+            for field in entry.keys():
+                if field not in ["id", "reftype", "tag", "author", "title", "journal", "year", "doi", "keywords"]:
+                    details += f"{str(field)}={entry.get(field, "None")},\n"
+
             status = self.database.add_reference(
                 reftype=str(entry.get("reftype", "misc")),
                 tag=tag,
@@ -204,6 +215,7 @@ class MainWindow(QMainWindow):
                 journal=entry.get("journal"),
                 year=year,
                 doi=entry.get("doi"),
+                details=details,
                 categories=categories,
             )
             if status is None:
@@ -267,6 +279,7 @@ class MainWindow(QMainWindow):
         journal = (self.editor.journal_input.get_value() or "").strip()
         doi = (self.editor.doi_input.get_value() or "").strip()
         year = self.editor.year_input.get_value()
+        details = (self.editor.details_input.get_value() or "").strip()
 
         missing: list[str] = [
             name
@@ -298,6 +311,7 @@ class MainWindow(QMainWindow):
             year=year,
             doi=doi or None,
             categories=self.editor.category_names(),
+            details=details,
         )
 
         if status:

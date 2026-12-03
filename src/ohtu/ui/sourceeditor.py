@@ -3,7 +3,7 @@ from typing import final
 from PyQt6.QtCore import Qt
 from PyQt6.QtWidgets import QVBoxLayout, QWidget
 
-from ohtu.ui.collector import TextCollector, YearCollector
+from ohtu.ui.collector import TextCollector, YearCollector, TextAreaCollector
 from ohtu.ui.source import Source
 
 
@@ -24,12 +24,14 @@ class SourceEditor(QWidget):
         self.title_input = TextCollector("Title", required=True)
         self.journal_input = TextCollector("Journal")
         self.year_input = YearCollector("Year")
-        self.doi_input = TextCollector("Doi")
+        self.doi_input = TextCollector("DOI")
         self.categories_input = TextCollector('Categories, separate by ","')
+        self.details_input = TextAreaCollector("Details")
 
         self._fields = (
             self.tag_input, self.title_input, self.author_input, self.reftype_input, 
             self.journal_input, self.year_input, self.doi_input, self.categories_input,
+            self.details_input,
         )
         for field in self._fields:
             layout.addWidget(field.widget)
@@ -50,6 +52,7 @@ class SourceEditor(QWidget):
         self.year_input.load_value(source.year)
         self.doi_input.load_value(source.doi)
         self.categories_input.load_value(", ".join(categories))
+        self.details_input.load_value(source.details)
 
     def clear(self) -> None:
         """Empty the editor and switch back to add mode."""

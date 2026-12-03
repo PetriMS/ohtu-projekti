@@ -50,8 +50,14 @@ class BibTeXHandler:
         for entry in entries:
             fields = []
             for key, value in entry.items():
-                if key not in ["id", "reftype", "tag"]:
+                if key not in ["id", "reftype", "tag", "details"]:
                     fields.append(bibtexparser.model.Field(key, value))
+                if key == "details":
+                    for item in str(value).strip().split(","):
+                        item = item.strip()
+                        if "=" in item:
+                            k, v = item.split("=", 1)
+                            fields.append(bibtexparser.model.Field(k.strip(), v.strip()))
 
             dataentry = bibtexparser.model.Entry(
                 entry['reftype'], entry['tag'], fields)
@@ -97,15 +103,20 @@ if __name__ == "__main__":
     io = IOHandler()
     handler = BibTeXHandler(io)
 
+    viittaukset = [
+        {"id": 1, "reftype": "book", "tag": "eka", "title": "First", "details": "a = 1,b=2,c= 3 "},
+        {"id": 2, "reftype": "article", "tag": "toka", "title": "Second"},
+    ]
     # viittaukset = db.get_references()
-    # print(viittaukset)
-    # print()
+    print(viittaukset)
+    print()
 
-    # bibtex = handler.create_bibtex_data(viittaukset)
-    # io.console_print(bibtex)
+    bibtex = handler.create_bibtex_data(viittaukset)
+    print(bibtex)
 
-    bibtex = io.read_file("bibtex_large.bib")
-    data: list[dict[str, str | int | None]] = handler.import_bibtex_data(bibtex)
-    for entry in data:
-        io.console_print(entry)
-        io.console_print("")
+    # bibtex = io.read_file("bibtex_large.bib")
+    # data: list[dict[str, str | int | None]
+    #            ] = handler.import_bibtex_data(bibtex)
+    # for entry in data:
+    #     io.console_print(entry)
+    #     io.console_print("")

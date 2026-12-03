@@ -39,7 +39,8 @@ class OhtuDatabase:
             title TEXT NOT NULL,
             journal TEXT,
             year INTEGER,
-            doi TEXT UNIQUE
+            doi TEXT UNIQUE,
+            details TEXT
         );
         """)
 
@@ -83,12 +84,12 @@ class OhtuDatabase:
 
 
     def add_reference(self, reftype: str, tag: str, author: str, title: str,
-                      journal: str | None, year: int | None, doi: str | None, categories: list[str] | None = None) -> str | None:
+                      journal: str | None, year: int | None, doi: str | None, categories: list[str] | None = None, details: str | None = None) -> str | None:
         try:
             _ = self.cursor.execute("""
-                INSERT INTO reference (reftype, tag, author, title, journal, year, doi)
-                VALUES (?, ?, ?, ?, ?, ?, ?);""",
-                (reftype, tag, author, title, journal, year, doi))
+                INSERT INTO reference (reftype, tag, author, title, journal, year, doi, details)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?);""",
+                (reftype, tag, author, title, journal, year, doi, details))
             reference_id = cast(int, self.cursor.lastrowid)
             self._link_categories(reference_id, categories or [])
             self.conn.commit()
@@ -109,13 +110,13 @@ class OhtuDatabase:
 
     def update_reference(self, source_id: int, reftype: str, tag: str, author: str,
                          title: str, journal: str | None, year: int | None,
-                         doi: str | None, categories: list[str] | None = None) -> str | None:
+                         doi: str | None, categories: list[str] | None = None, details: str | None = None) -> str | None:
         try:
             _ = self.cursor.execute("""
                 UPDATE reference
-                SET reftype = ?, tag = ?, author = ?, title = ?, journal = ?, year = ?, doi = ?
+                SET reftype = ?, tag = ?, author = ?, title = ?, journal = ?, year = ?, doi = ?, details = ?
                 WHERE id = ?;""",
-                (reftype, tag, author, title, journal, year, doi, source_id))
+                (reftype, tag, author, title, journal, year, doi, details, source_id))
             if self.cursor.rowcount and categories is not None:
                 self.cursor.execute(
                     "DELETE FROM reference_category WHERE reference_id = ?", (source_id,)
@@ -249,6 +250,7 @@ def init_database() -> None:
         journal="The Bell System Technical Journal",
         year=1948,
         doi="10.1002/j.1538-7305.1948.tb01338.x",
+        details="a=1,b=2"
     )
     print("Database initialized with example references.")
 
@@ -274,7 +276,8 @@ if __name__ == "__main__":
         title="A Mathematical Theory of Communication",
         journal="The Bell System Technical Journal",
         year=1948,
-        doi="10.1002/j.1538-7305.1948.tb01338.x"
+        doi="10.1002/j.1538-7305.1948.tb01338.x",
+        details="a=1,b=2",
     )
 
     db.add_category("AI")

@@ -3,7 +3,7 @@ from datetime import date
 from typing import final, override
 
 from PyQt6.QtCore import QDate, Qt
-from PyQt6.QtWidgets import QCheckBox, QDateEdit, QHBoxLayout, QLabel, QLineEdit, QVBoxLayout, QWidget
+from PyQt6.QtWidgets import QCheckBox, QDateEdit, QHBoxLayout, QLabel, QLineEdit, QVBoxLayout, QWidget, QPlainTextEdit
 
 
 class Collector[W: QWidget](ABC):
@@ -81,3 +81,21 @@ class YearCollector(Collector[QDateEdit]):
     @override
     def get_value(self) -> int | None:
         return self.collector.date().year() if self.collector.isEnabled() else None
+
+
+@final
+class TextAreaCollector(Collector[QPlainTextEdit]):
+    def __init__(self, name: str, required: bool = False) -> None:
+        super().__init__(QPlainTextEdit(), name, required)
+
+    @override
+    def set_value(self, value: str | int | None) -> None:
+        self.collector.setPlainText("" if value is None else str(value))
+
+    @override
+    def get_value(self) -> str | None:
+        return (
+            self.collector.toPlainText()
+            if self.collector.isEnabled()
+            else None
+        )
