@@ -1,4 +1,5 @@
 from PyQt6.QtWidgets import (
+    QApplication,
     QMainWindow, 
     QWidget, 
     QVBoxLayout, 
@@ -72,8 +73,10 @@ class MainWindow(QMainWindow):
         assert menu_bar is not None
 
         file_menu = menu_bar.addMenu("File")
+        view_menu = menu_bar.addMenu("View")
         help_menu = menu_bar.addMenu("Help")
         assert file_menu is not None
+        assert view_menu is not None
         assert help_menu is not None
 
         export_action = QAction("Export", self)
@@ -81,11 +84,42 @@ class MainWindow(QMainWindow):
         import_action = QAction("Import", self)
         _ = import_action.triggered.connect(self.on_import)
         about_action = QAction("About", self)
+        _ = about_action.triggered.connect(self.on_about)
+        self.dark_theme_action = QAction("Dark theme", self)
+        self.dark_theme_action.setCheckable(True)
+        _ = self.dark_theme_action.toggled.connect(self.set_dark_theme)
 
         file_menu.addAction(import_action)
         file_menu.addAction(export_action)
+        view_menu.addAction(self.dark_theme_action)
 
         help_menu.addAction(about_action)
+
+    def on_about(self) -> None:
+        _ = QMessageBox.about(
+            self,
+            "About Ohtu",
+            "Ohtu helps you manage references and export them as BibTeX.\n\n"
+            "Add or edit references with the form. Select a reference to delete it. "
+            "Use the search field to find references, File → Import/Export for BibTeX, "
+            "and View → Dark theme to change the theme.",
+        )
+
+    def set_dark_theme(self, enabled: bool) -> None:
+        app = QApplication.instance()
+        if app is None:
+            return
+
+        app.setStyleSheet("""
+            QWidget { background-color: #252525; color: #eeeeee; }
+            QLineEdit, QTreeWidget, QDateEdit, QComboBox {
+                background-color: #383838;
+                border: 1px solid #666666;
+                padding: 4px;
+            }
+            QPushButton { background-color: #444444; padding: 5px; }
+            QMenuBar, QMenu { background-color: #303030; color: #eeeeee; }
+        """ if enabled else "")
 
     def on_clear(self) -> None:
         self.editor.clear()
