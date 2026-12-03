@@ -167,6 +167,18 @@ class OhtuDatabase:
         )
         self.conn.commit()
 
+    def add_category_to_reference_by_name(self, tag: str, category: str) -> None:
+        _ = self.cursor.execute(
+            """
+            INSERT OR IGNORE INTO reference_category (reference_id, category_id)
+            SELECT r.id, c.id FROM reference r, categories c
+            WHERE r.tag = ? AND c.category = ?;
+            """,
+            (tag, category)
+        )
+        self.conn.commit()
+
+
     def get_categories(self) -> list[RefRow]:
         _ = self.cursor.execute("SELECT * FROM categories")
         data: list[sqlite3.Row] = self.cursor.fetchall()
