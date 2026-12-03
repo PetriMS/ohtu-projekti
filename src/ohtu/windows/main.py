@@ -279,6 +279,7 @@ class MainWindow(QMainWindow):
         journal = (self.editor.journal_input.get_value() or "").strip()
         doi = (self.editor.doi_input.get_value() or "").strip()
         year = self.editor.year_input.get_value()
+        details = (self.editor.details_input.get_value() or "").strip()
 
         missing: list[str] = [
             name
@@ -310,6 +311,7 @@ class MainWindow(QMainWindow):
             year=year,
             doi=doi or None,
             categories=self.editor.category_names(),
+            details=details,
         )
 
         if status:
