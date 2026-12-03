@@ -1,3 +1,6 @@
+from pathlib import Path
+from typing import final
+
 from PyQt6.QtWidgets import (
     QApplication,
     QMainWindow, 
@@ -10,14 +13,13 @@ from PyQt6.QtWidgets import (
 )
 from PyQt6.QtGui import QAction
 
-from typing import final
-
 from modules.database import OhtuDatabase
 from modules.bibtex import BibTeXHandler 
 
 from ohtu.ui.source import Source
 from ohtu.ui.editbar import EditBar 
 from ohtu.ui.viewbar import ViewBar 
+from ohtu.ui.doi_import import import_doi
 from ohtu.ui.sourceeditor import SourceEditor 
 from ohtu.ui.sourceviewer import SourceViewer 
 
@@ -53,6 +55,7 @@ class MainWindow(QMainWindow):
         self.viewer = SourceViewer(self.database.get_references())
         _ = self.viewer.currentItemChanged.connect(self.on_selection_changed)
         _ = self.viewbar.search_input.textChanged.connect(self.viewer.filter_items)
+        _ = self.viewbar.category_input.currentIndexChanged.connect(lambda _: self.update_view())
 
         bottom_split = QHBoxLayout()
         bottom_split.addWidget(self.editor)
@@ -66,6 +69,11 @@ class MainWindow(QMainWindow):
         container.setLayout(layout)
         self.setCentralWidget(container)
         self.create_menu()
+        screen = QApplication.primaryScreen()
+        if screen is not None:
+            screen_size = screen.availableGeometry().size()
+            width = min(1024, int(screen_size.width() * 0.9), int(screen_size.height() * 0.8))
+            self.resize(width, int(width * 9 / 16))
         self.show()
         
     def create_menu(self) -> None:
@@ -83,6 +91,8 @@ class MainWindow(QMainWindow):
         _ = export_action.triggered.connect(self.on_export)
         import_action = QAction("Import", self)
         _ = import_action.triggered.connect(self.on_import)
+        import_doi_action = QAction("Import from DOI", self)
+        _ = import_doi_action.triggered.connect(self.on_doi_import)
         about_action = QAction("About", self)
         _ = about_action.triggered.connect(self.on_about)
         self.dark_theme_action = QAction("Dark theme", self)
@@ -90,6 +100,7 @@ class MainWindow(QMainWindow):
         _ = self.dark_theme_action.toggled.connect(self.set_dark_theme)
 
         file_menu.addAction(import_action)
+        file_menu.addAction(import_doi_action)
         file_menu.addAction(export_action)
         view_menu.addAction(self.dark_theme_action)
 
@@ -110,25 +121,26 @@ class MainWindow(QMainWindow):
         if app is None:
             return
 
-        app.setStyleSheet("""
-            QWidget { background-color: #252525; color: #eeeeee; }
-            QLineEdit, QTreeWidget, QDateEdit, QComboBox {
-                background-color: #383838;
-                border: 1px solid #666666;
-                padding: 4px;
-            }
-            QPushButton { background-color: #444444; padding: 5px; }
-            QMenuBar, QMenu { background-color: #303030; color: #eeeeee; }
-        """ if enabled else "")
+        stylesheet = Path(__file__).resolve().parents[1] / "styles" / "catppuccin_mocha.qss"
+        app.setStyleSheet(stylesheet.read_text(encoding="utf-8") if enabled else "")
 
     def on_clear(self) -> None:
         self.editor.clear()
 
     def refresh(self) -> None:
-        self.viewer.refresh(self.database.get_references())
         self.viewbar.set_categories(
             [str(row["category"]) for row in self.database.get_categories()]
         )
+        self.update_view()
+
+    def update_view(self) -> None:
+        category = self.viewbar.category_input.currentText()
+        if category == "ALL":
+            references = self.database.get_references()
+        else:
+            references = self.database.get_references_by_category_name(category)
+        self.viewer.refresh(references)
+        self.viewer.filter_items(self.viewbar.search_input.text())
 
 
     def on_export(self) -> None:
@@ -147,6 +159,9 @@ class MainWindow(QMainWindow):
     
         bibtext: str = self.handler.create_bibtex_data(self.database.get_references())
         self.handler.save_to_file(bibtext, path)
+
+    def on_doi_import(self) -> None:
+        import_doi(self)
 
     def on_import(self) -> None:
         path, _ = QFileDialog.getOpenFileName(
@@ -200,6 +215,7 @@ class MainWindow(QMainWindow):
         journal = (self.editor.journal_input.get_value() or "").strip()
         doi = (self.editor.doi_input.get_value() or "").strip()
         year = self.editor.year_input.get_value()
+        categories = (self.editor.categories_input.get_value() or "").strip()
 
         missing: list[str] = [
             name
@@ -223,6 +239,7 @@ class MainWindow(QMainWindow):
             journal=journal or None,
             year=year,
             doi=doi or None,
+            categories=categories,
         )
 
         if status:
@@ -232,9 +249,6 @@ class MainWindow(QMainWindow):
             )
 
             return
-
-        for category in categories:
-            self.database.add_category(category)
 
         self.editor.clear()
         self.refresh()
