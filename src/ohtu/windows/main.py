@@ -125,6 +125,10 @@ class MainWindow(QMainWindow):
 
     def refresh(self) -> None:
         self.viewer.refresh(self.database.get_references())
+        self.viewbar.set_categories(
+            [str(row["category"]) for row in self.database.get_categories()]
+        )
+
 
     def on_export(self) -> None:
         path, _ = QFileDialog.getSaveFileName(
@@ -195,6 +199,7 @@ class MainWindow(QMainWindow):
         journal = self.editor.journal_input.text().strip()
         doi = self.editor.doi_input.text().strip()
         year = self.editor.year_input.date().year()
+        categories = [c.strip() for c in self.editor.categories_input.text().split(",") if c.strip()]
 
         missing: list[str] = [
             name
@@ -227,6 +232,9 @@ class MainWindow(QMainWindow):
             )
 
             return
+
+        for category in categories:
+            self.database.add_category(category)
 
         self.editor.clear()
         self.refresh()
