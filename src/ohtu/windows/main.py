@@ -1,3 +1,6 @@
+from pathlib import Path
+from typing import final
+
 from PyQt6.QtWidgets import (
     QApplication,
     QMainWindow, 
@@ -9,8 +12,6 @@ from PyQt6.QtWidgets import (
     QFileDialog
 )
 from PyQt6.QtGui import QAction
-
-from typing import final
 
 from modules.database import OhtuDatabase
 from modules.bibtex import BibTeXHandler 
@@ -65,6 +66,11 @@ class MainWindow(QMainWindow):
         container.setLayout(layout)
         self.setCentralWidget(container)
         self.create_menu()
+        screen = QApplication.primaryScreen()
+        if screen is not None:
+            screen_size = screen.availableGeometry().size()
+            width = min(1024, int(screen_size.width() * 0.9), int(screen_size.height() * 0.8))
+            self.resize(width, int(width * 9 / 16))
         self.show()
         
     def create_menu(self) -> None:
@@ -109,16 +115,8 @@ class MainWindow(QMainWindow):
         if app is None:
             return
 
-        app.setStyleSheet("""
-            QWidget { background-color: #252525; color: #eeeeee; }
-            QLineEdit, QTreeWidget, QDateEdit, QComboBox {
-                background-color: #383838;
-                border: 1px solid #666666;
-                padding: 4px;
-            }
-            QPushButton { background-color: #444444; padding: 5px; }
-            QMenuBar, QMenu { background-color: #303030; color: #eeeeee; }
-        """ if enabled else "")
+        stylesheet = Path(__file__).resolve().parents[1] / "styles" / "catppuccin_mocha.qss"
+        app.setStyleSheet(stylesheet.read_text(encoding="utf-8") if enabled else "")
 
     def on_clear(self) -> None:
         self.editor.clear()

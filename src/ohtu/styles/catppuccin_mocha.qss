@@ -1,0 +1,35 @@
+QWidget {
+    background-color: #252525;
+    color: #eeeeee;
+}
+
+QLineEdit, QTreeWidget, QDateEdit, QComboBox {
+    background-color: #383838;
+}
+
+QLineEdit:disabled, QDateEdit:disabled, QComboBox:disabled {
+    background-color: #2a2a3a;
+    color: #7f849c;
+}
+
+QPushButton {
+    background-color: #444444;
+    color: #eeeeee;
+}
+
+QPushButton:hover {
+    background-color: #505050;
+}
+
+QPushButton:disabled {
+    color: #7f849c;
+}
+
+QMenuBar, QMenu {
+    background-color: #303030;
+    color: #eeeeee;
+}
+
+QMenu::item:selected {
+    background-color: #505050;
+}
