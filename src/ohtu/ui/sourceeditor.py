@@ -1,5 +1,5 @@
 from PyQt6.QtWidgets import (QWidget, QVBoxLayout, QLineEdit, QSpinBox)
-from PyQt6.QtCore import (Qt, QDate)
+from PyQt6.QtCore import (Qt)
 
 from ohtu.ui.source import Source
 
