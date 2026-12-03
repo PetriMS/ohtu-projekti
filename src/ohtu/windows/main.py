@@ -193,14 +193,13 @@ class MainWindow(QMainWindow):
         )
 
     def on_add(self) -> None:
-        reftype = self.editor.reftype_input.text().strip()
-        tag = self.editor.tag_input.text().strip()
-        author = self.editor.author_input.text().strip()
-        title = self.editor.title_input.text().strip()
-        journal = self.editor.journal_input.text().strip()
-        doi = self.editor.doi_input.text().strip()
-        year = self.editor.year_input.value()
-        categories = [c.strip() for c in self.editor.categories_input.text().split(",") if c.strip()]
+        reftype = (self.editor.reftype_input.get_value() or "").strip()
+        tag = (self.editor.tag_input.get_value() or "").strip()
+        author = (self.editor.author_input.get_value() or "").strip()
+        title = (self.editor.title_input.get_value() or "").strip()
+        journal = (self.editor.journal_input.get_value() or "").strip()
+        doi = (self.editor.doi_input.get_value() or "").strip()
+        year = self.editor.year_input.get_value()
 
         missing: list[str] = [
             name
@@ -241,13 +240,13 @@ class MainWindow(QMainWindow):
         self.refresh()
 
     def on_save(self) -> None:
-        reftype = self.editor.reftype_input.text().strip()
-        tag = self.editor.tag_input.text().strip()
-        author = self.editor.author_input.text().strip()
-        title = self.editor.title_input.text().strip()
-        journal = self.editor.journal_input.text().strip()
-        doi = self.editor.doi_input.text().strip()
-        year = self.editor.year_input.value()
+        reftype = (self.editor.reftype_input.get_value() or "").strip()
+        tag = (self.editor.tag_input.get_value() or "").strip()
+        author = (self.editor.author_input.get_value() or "").strip()
+        title = (self.editor.title_input.get_value() or "").strip()
+        journal = (self.editor.journal_input.get_value() or "").strip()
+        doi = (self.editor.doi_input.get_value() or "").strip()
+        year = self.editor.year_input.get_value()
 
         missing: list[str] = [
             name
