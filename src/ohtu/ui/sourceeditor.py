@@ -35,7 +35,11 @@ class SourceEditor(QWidget):
             layout.addWidget(field.widget)
         self.clear()
 
-    def load_source(self, source: Source) -> None:
+    def category_names(self) -> list[str]:
+        value = self.categories_input.get_value() or ""
+        return [name.strip() for name in value.split(",") if name.strip()]
+
+    def load_source(self, source: Source, categories: list[str]) -> None:
         """Fill the editor from a source and switch to edit mode."""
         self.id = source.id
         self.reftype_input.load_value(source.reftype)
@@ -45,7 +49,7 @@ class SourceEditor(QWidget):
         self.journal_input.load_value(source.journal)
         self.year_input.load_value(source.year)
         self.doi_input.load_value(source.doi)
-        self.categories_input.load_value(None)  # Source does not store categories.
+        self.categories_input.load_value(", ".join(categories))
 
     def clear(self) -> None:
         """Empty the editor and switch back to add mode."""

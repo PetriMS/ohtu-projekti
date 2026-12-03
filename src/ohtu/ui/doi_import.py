@@ -53,9 +53,6 @@ def import_doi(self):
         if status is None:
             imported += 1
     self.refresh()
-    self.viewbar.set_categories(
-        [str(row["category"]) for row in self.database.get_categories()]
-    )
     _ = QMessageBox.information(
         self, "Import BibTeX", f"Imported {imported} of {len(entries)} references."
     )

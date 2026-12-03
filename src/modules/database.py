@@ -24,6 +24,7 @@ RefRow = dict[str, str | int | None]
 class OhtuDatabase:
     def __init__(self, database_path: str = "references.db"):
         self.conn = sqlite3.connect(database_path)
+        self.conn.execute("PRAGMA foreign_keys = ON")
         self.conn.row_factory = sqlite3.Row
         self.cursor = self.conn.cursor()
         # tietokannan luominen tms..
@@ -69,6 +70,12 @@ class OhtuDatabase:
             ON reference_category(category_id);
             """)
 
+        # Older connections could delete references without cascading their links.
+        _ = self.cursor.execute("""
+            DELETE FROM reference_category
+            WHERE reference_id NOT IN (SELECT id FROM reference)
+               OR category_id NOT IN (SELECT id FROM categories)
+        """)
         self.conn.commit()
 
     # ?-merkit ovat sql-injektioita vastaan
@@ -83,58 +90,40 @@ class OhtuDatabase:
                 VALUES (?, ?, ?, ?, ?, ?, ?);""",
                 (reftype, tag, author, title, journal, year, doi))
             reference_id = cast(int, self.cursor.lastrowid)
-            
-            if categories is None:
-                categories = []
-                
-            for category in categories:
-
-                self.cursor.execute(
-                    """
-                    INSERT OR IGNORE INTO categories(category)
-                    VALUES (?)
-                    """,
-                    (category,)
-                )
-
-                self.cursor.execute(
-                    """
-                    SELECT id
-                    FROM categories
-                    WHERE category = ?
-                    """,
-                    (category,)
-                )
-
-                row = self.cursor.fetchone()
-
-                if row is not None:
-
-                    self.cursor.execute(
-                        """
-                        INSERT OR IGNORE INTO reference_category
-                        (reference_id, category_id)
-                        VALUES (?, ?)
-                        """,
-                        (reference_id, row["id"])
-                    )
-
+            self._link_categories(reference_id, categories or [])
             self.conn.commit()
         except sqlite3.IntegrityError as e:
+            self.conn.rollback()
             return str(e)  # e.g. "UNIQUE constraint failed: reference.tag"
 
 
+    def _link_categories(self, reference_id: int, categories: list[str]) -> None:
+        for category in categories:
+            self.cursor.execute(
+                "INSERT OR IGNORE INTO categories(category) VALUES (?)", (category,)
+            )
+            self.cursor.execute("""
+                INSERT OR IGNORE INTO reference_category(reference_id, category_id)
+                SELECT ?, id FROM categories WHERE category = ?
+            """, (reference_id, category))
+
     def update_reference(self, source_id: int, reftype: str, tag: str, author: str,
                          title: str, journal: str | None, year: int | None,
-                         doi: str | None) -> str | None:
+                         doi: str | None, categories: list[str] | None = None) -> str | None:
         try:
             _ = self.cursor.execute("""
                 UPDATE reference
                 SET reftype = ?, tag = ?, author = ?, title = ?, journal = ?, year = ?, doi = ?
                 WHERE id = ?;""",
                 (reftype, tag, author, title, journal, year, doi, source_id))
+            if self.cursor.rowcount and categories is not None:
+                self.cursor.execute(
+                    "DELETE FROM reference_category WHERE reference_id = ?", (source_id,)
+                )
+                self._link_categories(source_id, categories)
             self.conn.commit()
         except sqlite3.IntegrityError as e:
+            self.conn.rollback()
             return str(e)
 
     def get_references(self) -> list[RefRow]:
@@ -183,6 +172,16 @@ class OhtuDatabase:
         _ = self.cursor.execute("SELECT * FROM categories")
         data: list[sqlite3.Row] = self.cursor.fetchall()
         return [dict(row) for row in data]
+
+    def get_used_category_names(self) -> list[str]:
+        rows = self.conn.execute("""
+            SELECT category FROM categories AS c
+            WHERE EXISTS (
+                SELECT 1 FROM reference_category AS rc WHERE rc.category_id = c.id
+            )
+            ORDER BY c.id
+        """)
+        return [row["category"] for row in rows]
 
     def get_references_by_category(self, category_id: int) -> list[RefRow]:
         _ = self.cursor.execute(
