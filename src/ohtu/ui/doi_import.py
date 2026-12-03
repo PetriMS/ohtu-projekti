@@ -25,34 +25,4 @@ def import_doi(self):
         # fail
         return
 
-    entries = self.handler.import_bibtex_data(data)
-    imported = 0
-    for entry in entries:
-        tag = str(entry.get("tag", "")).strip()
-        author = str(entry.get("author", "")).strip()
-        title = str(entry.get("title", "")).strip()
-        if not tag or not author or not title:
-            continue
-        year_text = str(entry.get("year", ""))
-        year = int(year_text) if year_text.isdigit() else None
-        categories = [
-            category.strip()
-            for category in str(entry.get("keywords", "")).split(",")
-            if category.strip()
-        ]
-        status = self.database.add_reference(
-            reftype=str(entry.get("reftype", "misc")),
-            tag=tag,
-            author=author,
-            title=title,
-            journal=entry.get("journal"),
-            year=year,
-            doi=entry.get("doi"),
-            categories=categories,
-        )
-        if status is None:
-            imported += 1
-    self.refresh()
-    _ = QMessageBox.information(
-        self, "Import BibTeX", f"Imported {imported} of {len(entries)} references."
-    )
+    self.import_data(data)

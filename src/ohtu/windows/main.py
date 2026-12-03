@@ -180,7 +180,11 @@ class MainWindow(QMainWindow):
         if not path:
             return
 
-        entries = self.handler.import_bibtex_data(self.handler.io.read_file(path))
+        data = self.handler.io.read_file(path)
+        self.import_data(data)
+
+    def import_data(self, data: str) -> None:
+        entries = self.handler.import_bibtex_data(data)
         imported = 0
         for entry in entries:
             tag = str(entry.get("tag", "")).strip()
@@ -196,6 +200,13 @@ class MainWindow(QMainWindow):
                 for category in str(entry.get("keywords", "")).split(",")
                 if category.strip()
             ]
+
+            # All the other details
+            details = ""
+            for field in entry.keys():
+                if field not in ["id", "reftype", "tag", "author", "title", "journal", "year", "doi", "keywords"]:
+                    details += f"{str(field)}={entry.get(field, "None")},\n"
+
             status = self.database.add_reference(
                 reftype=str(entry.get("reftype", "misc")),
                 tag=tag,
@@ -204,6 +215,7 @@ class MainWindow(QMainWindow):
                 journal=entry.get("journal"),
                 year=year,
                 doi=entry.get("doi"),
+                details=details,
                 categories=categories,
             )
             if status is None:

@@ -19,7 +19,7 @@ class Source(QTreeWidgetItem):
         ])
 
         self.search_text = " ".join(
-            str(value) for value in (self.reference.title, self.reference.author, self.reference.journal, self.reference.year, self.reference.doi)
+            str(value) for value in (self.reference.title, self.reference.author, self.reference.journal, self.reference.year, self.reference.doi, self.reference.details)
             if value not in (None, "")
         ).casefold()
 
