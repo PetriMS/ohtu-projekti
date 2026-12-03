@@ -129,12 +129,12 @@ class MainWindow(QMainWindow):
         app.setStyleSheet(stylesheet.read_text(encoding="utf-8") if enabled else "")
         
     def set_light_theme(self, enabled: bool) -> None:
-            app = QApplication.instance()
-            if app is None:
-                return
+        app = QApplication.instance()
+        if app is None:
+            return
     
-            stylesheet = Path(__file__).resolve().parents[1] / "styles" / "light_theme.qss"
-            app.setStyleSheet(stylesheet.read_text(encoding="utf-8") if enabled else "")
+        stylesheet = Path(__file__).resolve().parents[1] / "styles" / "light_theme.qss"
+        app.setStyleSheet(stylesheet.read_text(encoding="utf-8") if enabled else "")
 
     def on_clear(self) -> None:
         self.editor.clear()
