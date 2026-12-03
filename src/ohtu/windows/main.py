@@ -52,7 +52,7 @@ class MainWindow(QMainWindow):
         self.viewer = SourceViewer(self.database.get_references())
         _ = self.viewer.currentItemChanged.connect(self.on_selection_changed)
         _ = self.viewbar.search_input.textChanged.connect(self.viewer.filter_items)
-        _ = self.viewbar.category_input.currentIndexChanged.connect(lambda _: self.update_view())
+        _ = self.viewbar.category_input.currentIndexChanged.connect(self.update_view)
 
         bottom_split = QHBoxLayout()
         bottom_split.addWidget(self.editor)
@@ -207,7 +207,6 @@ class MainWindow(QMainWindow):
         journal = (self.editor.journal_input.get_value() or "").strip()
         doi = (self.editor.doi_input.get_value() or "").strip()
         year = self.editor.year_input.get_value()
-        categories = [c.strip() for c in (self.editor.categories_input.get_value() or "").split(",") if c.strip()]
 
         missing: list[str] = [
             name
