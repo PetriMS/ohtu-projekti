@@ -17,6 +17,7 @@ class Collector[W: QWidget](ABC):
 
         if not required:
             self.checkbox = QCheckBox()
+            self.disable(self.checkbox.isChecked())
             _ = self.checkbox.toggled.connect(self.disable)
             horizontal.addWidget(self.checkbox)
 
@@ -29,8 +30,8 @@ class Collector[W: QWidget](ABC):
         vertical.addWidget(QLabel(f"{name} - mandatory" if required else name))
         vertical.addLayout(horizontal)
 
-    def disable(self, disabled: bool) -> None:
-        self.collector.setDisabled(disabled)
+    def disable(self, checked: bool) -> None:
+        self.collector.setEnabled(checked)
 
     def load_value(self, value: str | int | None) -> None:
         """Restore the stored value and its checkbox state."""
@@ -38,7 +39,7 @@ class Collector[W: QWidget](ABC):
             value = None
         self.set_value(value)
         if self.checkbox is not None:
-            self.checkbox.setChecked(value is None)
+            self.checkbox.setChecked(value is not None)
 
     @abstractmethod
     def set_value(self, value: str | int | None) -> None:

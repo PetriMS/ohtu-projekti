@@ -34,7 +34,7 @@ class robot_library:
             (editor.year_input, 2024), (editor.doi_input, f"{tag}.example"),
         ):
             if field.checkbox is not None:
-                field.checkbox.setChecked(False)
+                field.checkbox.setChecked(True)
             field.set_value(value)
         QTimer.singleShot(0, self._dismiss_validation_dialog)
         self.window.editbar.add_button.click()
