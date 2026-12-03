@@ -27,12 +27,15 @@ class robot_library:
         self.window.refresh()
 
     def add_book(self, tag, author, title):
-        self.window.editor.reftype_input.set_value("book")
-        self.window.editor.tag_input.set_value(tag)
-        self.window.editor.author_input.set_value(author)
-        self.window.editor.title_input.set_value(title)
-        self.window.editor.year_input.set_value(2024)
-        self.window.editor.doi_input.set_value(f"{tag}.example")
+        editor = self.window.editor
+        for field, value in (
+            (editor.reftype_input, "book"), (editor.tag_input, tag),
+            (editor.author_input, author), (editor.title_input, title),
+            (editor.year_input, 2024), (editor.doi_input, f"{tag}.example"),
+        ):
+            if field.checkbox is not None:
+                field.checkbox.setChecked(False)
+            field.set_value(value)
         QTimer.singleShot(0, self._dismiss_validation_dialog)
         self.window.editbar.add_button.click()
         self.app.processEvents()

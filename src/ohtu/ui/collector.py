@@ -32,6 +32,14 @@ class Collector[W: QWidget](ABC):
     def disable(self, disabled: bool) -> None:
         self.collector.setDisabled(disabled)
 
+    def load_value(self, value: str | int | None) -> None:
+        """Restore the stored value and its checkbox state."""
+        if isinstance(value, str) and not value.strip():
+            value = None
+        self.set_value(value)
+        if self.checkbox is not None:
+            self.checkbox.setChecked(value is None)
+
     @abstractmethod
     def set_value(self, value: str | int | None) -> None:
         pass
