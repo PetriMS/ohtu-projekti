@@ -7,12 +7,12 @@ def import_doi(self):
     this is callable from mainwindow
     """
 
-    doiHandler = DOIHandler()
+    doi_handler = DOIHandler()
     url, ok = QInputDialog.getText(self, "Import from DOI", "Enter DOI URL:")
     if (not ok):
         return
 
-    if (not url) or (len(url) < 6):
+    if (not url) or (not doi_handler.validate_doi_url(url)):
         _ = QMessageBox.critical(
             self, "Error", "The provided DOI was invalid."
         )
@@ -20,7 +20,7 @@ def import_doi(self):
 
     # TODO refactor the following into a single function, this is copied from on_import!
 
-    data = doiHandler.doi_to_bibtex_str(url)
+    data = doi_handler.doi_to_bibtex_str(url)
     if not data:
         # fail
         return

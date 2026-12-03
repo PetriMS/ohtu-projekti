@@ -1,4 +1,6 @@
 import requests
+from urllib.parse import urlparse
+import re
 
 
 class DOIHandler:
@@ -22,22 +24,41 @@ class DOIHandler:
         )
 
         response.raise_for_status()
+        if response.status_code != 200:
+            output = None
+        else:
+            output = response.text
 
-        return response.text
+        return output
+
+
+    def validate_doi_url(self, url: str) -> bool:
+        parsed = urlparse(url)
+
+        if parsed.scheme != "https":
+            return False
+
+        if parsed.netloc.lower() != "doi.org":
+            return False
+
+        doi = parsed.path.lstrip("/")
+
+        # DOI syntax: 10.<registrant>/<suffix>
+        return bool(re.fullmatch(r"10\.\d{4,9}/\S+", doi))
 
 
 if __name__ == "__main__":
     from modules.bibtex import BibTeXHandler
     from modules.io_handler import IOHandler
-    doiHandler = DOIHandler()
-    bibtexHandler = BibTeXHandler(IOHandler())
+    doi_handler = DOIHandler()
+    bibtex_handler = BibTeXHandler(IOHandler())
     doi = input("Enter DOI URL: ")
 
-    bibtex = doiHandler.doi_to_bibtex_str(doi)
-    #print(bibtex)
+    bibtex = doi_handler.doi_to_bibtex_str(doi)
+    # print(bibtex)
     # print()
 
-    data = bibtexHandler.import_bibtex_data(bibtex)
+    data = bibtex_handler.import_bibtex_data(bibtex)
     # print(data)
     # print()
-    print(bibtexHandler.create_bibtex_data(data))
+    print(bibtex_handler.create_bibtex_data(data))
