@@ -52,6 +52,7 @@ class MainWindow(QMainWindow):
         self.viewer = SourceViewer(self.database.get_references())
         _ = self.viewer.currentItemChanged.connect(self.on_selection_changed)
         _ = self.viewbar.search_input.textChanged.connect(self.viewer.filter_items)
+        _ = self.viewbar.category_input.currentIndexChanged.connect(lambda _: self.update_view())
 
         bottom_split = QHBoxLayout()
         bottom_split.addWidget(self.editor)
@@ -124,10 +125,19 @@ class MainWindow(QMainWindow):
         self.editor.clear()
 
     def refresh(self) -> None:
-        self.viewer.refresh(self.database.get_references())
         self.viewbar.set_categories(
             [str(row["category"]) for row in self.database.get_categories()]
         )
+        self.update_view()
+
+    def update_view(self) -> None:
+        category = self.viewbar.category_input.currentText()
+        if category == "ALL":
+            references = self.database.get_references()
+        else:
+            references = self.database.get_references_by_category_name(category)
+        self.viewer.refresh(references)
+        self.viewer.filter_items(self.viewbar.search_input.text())
 
 
     def on_export(self) -> None:
@@ -223,6 +233,7 @@ class MainWindow(QMainWindow):
             journal=journal or None,
             year=year,
             doi=doi or None,
+            categories=categories,
         )
 
         if status:
@@ -232,9 +243,6 @@ class MainWindow(QMainWindow):
             )
 
             return
-
-        for category in categories:
-            self.database.add_category(category)
 
         self.editor.clear()
         self.refresh()
