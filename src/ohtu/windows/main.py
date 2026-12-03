@@ -1,4 +1,5 @@
 from PyQt6.QtWidgets import (
+    QApplication,
     QMainWindow, 
     QWidget, 
     QVBoxLayout, 
@@ -39,6 +40,9 @@ class MainWindow(QMainWindow):
         _ = self.editbar.clear_button.clicked.connect(self.on_clear)
 
         self.viewbar = ViewBar()
+        self.viewbar.set_categories(
+            [str(row["category"]) for row in self.database.get_categories()]
+        )
 
         top_split = QHBoxLayout()
         top_split.addWidget(self.editbar, 1)
@@ -68,25 +72,63 @@ class MainWindow(QMainWindow):
         assert menu_bar is not None
 
         file_menu = menu_bar.addMenu("File")
+        view_menu = menu_bar.addMenu("View")
         help_menu = menu_bar.addMenu("Help")
         assert file_menu is not None
+        assert view_menu is not None
         assert help_menu is not None
 
         export_action = QAction("Export", self)
         _ = export_action.triggered.connect(self.on_export)
         import_action = QAction("Import", self)
+        _ = import_action.triggered.connect(self.on_import)
         about_action = QAction("About", self)
+        _ = about_action.triggered.connect(self.on_about)
+        self.dark_theme_action = QAction("Dark theme", self)
+        self.dark_theme_action.setCheckable(True)
+        _ = self.dark_theme_action.toggled.connect(self.set_dark_theme)
 
         file_menu.addAction(import_action)
         file_menu.addAction(export_action)
+        view_menu.addAction(self.dark_theme_action)
 
         help_menu.addAction(about_action)
+
+    def on_about(self) -> None:
+        _ = QMessageBox.about(
+            self,
+            "About Ohtu",
+            "Ohtu helps you manage references and export them as BibTeX.\n\n"
+            "Add or edit references with the form. Select a reference to delete it. "
+            "Use the search field to find references, File → Import/Export for BibTeX, "
+            "and View → Dark theme to change the theme.",
+        )
+
+    def set_dark_theme(self, enabled: bool) -> None:
+        app = QApplication.instance()
+        if app is None:
+            return
+
+        app.setStyleSheet("""
+            QWidget { background-color: #252525; color: #eeeeee; }
+            QLineEdit, QTreeWidget, QDateEdit, QComboBox {
+                background-color: #383838;
+                border: 1px solid #666666;
+                padding: 4px;
+            }
+            QPushButton { background-color: #444444; padding: 5px; }
+            QMenuBar, QMenu { background-color: #303030; color: #eeeeee; }
+        """ if enabled else "")
 
     def on_clear(self) -> None:
         self.editor.clear()
 
     def refresh(self) -> None:
         self.viewer.refresh(self.database.get_references())
+        self.viewbar.set_categories(
+            [str(row["category"]) for row in self.database.get_categories()]
+        )
+
 
     def on_export(self) -> None:
         path, _ = QFileDialog.getSaveFileName(
@@ -104,6 +146,50 @@ class MainWindow(QMainWindow):
     
         bibtext: str = self.handler.create_bibtex_data(self.database.get_references())
         self.handler.save_to_file(bibtext, path)
+
+    def on_import(self) -> None:
+        path, _ = QFileDialog.getOpenFileName(
+            self, "Import BibTeX", "", "BibTeX files (*.bib);;All files (*)"
+        )
+        if not path:
+            return
+
+        entries = self.handler.import_bibtex_data(self.handler.io.read_file(path))
+        imported = 0
+        for entry in entries:
+            tag = str(entry.get("tag", "")).strip()
+            author = str(entry.get("author", "")).strip()
+            title = str(entry.get("title", "")).strip()
+            if not tag or not author or not title:
+                continue
+
+            year_text = str(entry.get("year", ""))
+            year = int(year_text) if year_text.isdigit() else None
+            categories = [
+                category.strip()
+                for category in str(entry.get("keywords", "")).split(",")
+                if category.strip()
+            ]
+            status = self.database.add_reference(
+                reftype=str(entry.get("reftype", "misc")),
+                tag=tag,
+                author=author,
+                title=title,
+                journal=entry.get("journal"),
+                year=year,
+                doi=entry.get("doi"),
+                categories=categories,
+            )
+            if status is None:
+                imported += 1
+
+        self.refresh()
+        self.viewbar.set_categories(
+            [str(row["category"]) for row in self.database.get_categories()]
+        )
+        _ = QMessageBox.information(
+            self, "Import BibTeX", f"Imported {imported} of {len(entries)} references."
+        )
 
     def on_add(self) -> None:
         reftype = (self.editor.reftype_input.get_value() or "").strip()
@@ -145,6 +231,9 @@ class MainWindow(QMainWindow):
             )
 
             return
+
+        for category in categories:
+            self.database.add_category(category)
 
         self.editor.clear()
         self.refresh()
