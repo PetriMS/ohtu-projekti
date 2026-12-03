@@ -9,7 +9,7 @@ def import_doi(self):
 
     doi_handler = DOIHandler()
     url, ok = QInputDialog.getText(self, "Import from DOI", "Enter DOI URL:")
-    if (not ok):
+    if not ok:
         return
 
     if (not url) or (not doi_handler.validate_doi_url(url)):
