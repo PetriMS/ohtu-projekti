@@ -18,17 +18,17 @@ class SourceEditor(QWidget):
         layout.setSpacing(5)
         layout.setAlignment(Qt.AlignmentFlag.AlignTop)
 
-        self.reftype_input = TextCollector("reftype", required=True)
-        self.tag_input = TextCollector("tag", required=True)
-        self.author_input = TextCollector("author", required=True)
-        self.title_input = TextCollector("title", required=True)
-        self.journal_input = TextCollector("journal")
-        self.year_input = YearCollector("year")
-        self.doi_input = TextCollector("doi")
-        self.categories_input = TextCollector('categories, separate by ","')
+        self.tag_input = TextCollector("Tag", required=True)
+        self.author_input = TextCollector("Author", required=True)
+        self.reftype_input = TextCollector("Type", required=True)
+        self.title_input = TextCollector("Title", required=True)
+        self.journal_input = TextCollector("Journal")
+        self.year_input = YearCollector("Year")
+        self.doi_input = TextCollector("Doi")
+        self.categories_input = TextCollector('Categories, separate by ","')
 
         self._fields = (
-            self.reftype_input, self.tag_input, self.author_input, self.title_input,
+            self.tag_input, self.title_input, self.author_input, self.reftype_input, 
             self.journal_input, self.year_input, self.doi_input, self.categories_input,
         )
         for field in self._fields:
