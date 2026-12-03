@@ -15,8 +15,9 @@ class Collector[W: QWidget](ABC):
         horizontal = QHBoxLayout()
 
         if required:
-            checkbox = QCheckBox()
-            horizontal.addWidget(checkbox)
+            self.checkbox = QCheckBox()
+            _ = self.checkbox.toggled.connect(self.disable)
+            horizontal.addWidget(self.checkbox)
 
         horizontal.addWidget(self.collector)
 
@@ -25,12 +26,15 @@ class Collector[W: QWidget](ABC):
         vertical.addWidget(QLabel(name))
         vertical.addLayout(horizontal)
 
+    def disable(self, disabled: bool) -> None:
+        self.collector.setDisabled(disabled)
+
     @abstractmethod
     def set_value(self, value: str | int | None) -> None:
         pass
 
     @abstractmethod
-    def get_value(self) -> str | int:
+    def get_value(self) -> str | int | None:
         pass
 
 
@@ -44,8 +48,8 @@ class TextCollector(Collector[QLineEdit]):
         self.collector.setText("" if value is None else str(value))
 
     @override
-    def get_value(self) -> str:
-        return self.collector.text()
+    def get_value(self) -> str | None:
+        return self.collector.text() if self.collector.isEnabled() else None
 
 
 @final
@@ -63,5 +67,5 @@ class YearCollector(Collector[QDateEdit]):
         self.collector.setDate(QDate(year, 1, 1))
 
     @override
-    def get_value(self) -> int:
-        return self.collector.date().year()
+    def get_value(self) -> int | None:
+        return self.collector.date().year() if self.collector.isEnabled() else None
