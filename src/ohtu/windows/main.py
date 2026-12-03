@@ -25,6 +25,7 @@ class MainWindow(QMainWindow):
     def __init__(self, database: OhtuDatabase, halder: BibTeXHandler) -> None:
         super().__init__()
         self.setWindowTitle("Ohtu")
+        self.resize(1200, 800)
 
         self.handler = halder
         self.database = database
@@ -164,7 +165,7 @@ class MainWindow(QMainWindow):
         title = self.editor.title_input.text().strip()
         journal = self.editor.journal_input.text().strip()
         doi = self.editor.doi_input.text().strip()
-        year = self.editor.year_input.date().year()
+        year = self.editor.year_input.value()
         categories = [c.strip() for c in self.editor.categories_input.text().split(",") if c.strip()]
 
         missing: list[str] = [
@@ -212,7 +213,7 @@ class MainWindow(QMainWindow):
         title = self.editor.title_input.text().strip()
         journal = self.editor.journal_input.text().strip()
         doi = self.editor.doi_input.text().strip()
-        year = self.editor.year_input.date().year()
+        year = self.editor.year_input.value()
 
         missing: list[str] = [
             name

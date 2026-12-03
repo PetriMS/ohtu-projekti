@@ -1,4 +1,4 @@
-from PyQt6.QtWidgets import (QWidget, QVBoxLayout, QLineEdit, QDateEdit)
+from PyQt6.QtWidgets import (QWidget, QVBoxLayout, QLineEdit, QSpinBox)
 from PyQt6.QtCore import (Qt, QDate)
 
 from ohtu.ui.source import Source
@@ -62,11 +62,10 @@ class SourceEditor(QWidget):
         self.journal_input.setPlaceholderText("journal")
         self.journal_input.setAlignment(Qt.AlignmentFlag.AlignTop)
         layout.addWidget(self.journal_input)
-        
-        self.year_input = QDateEdit(QDate(date.today().year, 1, 1))
-        self.year_input.setDisplayFormat("yyyy")
-        self.year_input.setCalendarPopup(True)
-        self.year_input.setAlignment(Qt.AlignmentFlag.AlignTop)
+                
+        self.year_input = QSpinBox()
+        self.year_input.setRange(-2147483648, 2147483647)
+        self.year_input.setValue(date.today().year)
         layout.addWidget(self.year_input)
         
         self.doi_input = QLineEdit()
@@ -90,8 +89,11 @@ class SourceEditor(QWidget):
         self.author_input.setText(source.author)
         self.title_input.setText(source.title)
         self.journal_input.setText(source.journal or "")
-        # QDateEdit can't be empty, so a source without a year falls back to the current year
-        self.year_input.setDate(QDate(source.year, 1, 1) if source.year is not None else QDate(date.today().year, 1, 1))
+        self.year_input.setValue(
+            source.year
+            if source.year is not None
+            else date.today().year
+        )
         self.doi_input.setText(source.doi or "")
         self.categories_input.clear()  # categories aren't stored on Source yet
 
@@ -103,6 +105,6 @@ class SourceEditor(QWidget):
         self.author_input.clear()
         self.title_input.clear()
         self.journal_input.clear()
-        self.year_input.setDate(QDate(date.today().year, 1, 1))
+        self.year = self.year_input.value()
         self.doi_input.clear()
         self.categories_input.clear()
