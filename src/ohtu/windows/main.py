@@ -98,11 +98,17 @@ class MainWindow(QMainWindow):
         self.dark_theme_action = QAction("Dark theme", self)
         self.dark_theme_action.setCheckable(True)
         _ = self.dark_theme_action.toggled.connect(self.set_dark_theme)
+        
+        _ = about_action.triggered.connect(self.on_about)
+        self.light_theme_action = QAction("Light theme", self)
+        self.light_theme_action.setCheckable(True)
+        _ = self.light_theme_action.toggled.connect(self.set_light_theme)
 
         file_menu.addAction(import_action)
         file_menu.addAction(import_doi_action)
         file_menu.addAction(export_action)
         view_menu.addAction(self.dark_theme_action)
+        view_menu.addAction(self.light_theme_action)
 
         help_menu.addAction(about_action)
 
@@ -113,7 +119,7 @@ class MainWindow(QMainWindow):
             "Ohtu helps you manage references and export them as BibTeX.\n\n"
             "Add or edit references with the form. Select a reference to delete it. "
             "Use the search field to find references, File → Import/Export for BibTeX, "
-            "and View → Dark theme to change the theme.",
+            "and View → Dark theme or Light theme to change the theme.",
         )
 
     def set_dark_theme(self, enabled: bool) -> None:
@@ -123,6 +129,14 @@ class MainWindow(QMainWindow):
 
         stylesheet = Path(__file__).resolve().parents[1] / "styles" / "catppuccin_mocha.qss"
         app.setStyleSheet(stylesheet.read_text(encoding="utf-8") if enabled else "")
+        
+    def set_light_theme(self, enabled: bool) -> None:
+            app = QApplication.instance()
+            if app is None:
+                return
+    
+            stylesheet = Path(__file__).resolve().parents[1] / "styles" / "light_theme.qss"
+            app.setStyleSheet(stylesheet.read_text(encoding="utf-8") if enabled else "")
 
     def on_clear(self) -> None:
         self.editor.clear()

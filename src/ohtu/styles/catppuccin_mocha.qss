@@ -33,3 +33,8 @@ QMenuBar, QMenu {
 QMenu::item:selected {
     background-color: #505050;
 }
+
+QCheckBox {
+    color:  #000000
+    background-color: #eeeeee
+}
