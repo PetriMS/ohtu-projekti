@@ -78,6 +78,7 @@ class MainWindow(QMainWindow):
         export_action = QAction("Export", self)
         _ = export_action.triggered.connect(self.on_export)
         import_action = QAction("Import", self)
+        _ = import_action.triggered.connect(self.on_import)
         about_action = QAction("About", self)
 
         file_menu.addAction(import_action)
@@ -107,6 +108,50 @@ class MainWindow(QMainWindow):
     
         bibtext: str = self.handler.create_bibtex_data(self.database.get_references())
         self.handler.save_to_file(bibtext, path)
+
+    def on_import(self) -> None:
+        path, _ = QFileDialog.getOpenFileName(
+            self, "Import BibTeX", "", "BibTeX files (*.bib);;All files (*)"
+        )
+        if not path:
+            return
+
+        entries = self.handler.import_bibtex_data(self.handler.io.read_file(path))
+        imported = 0
+        for entry in entries:
+            tag = str(entry.get("tag", "")).strip()
+            author = str(entry.get("author", "")).strip()
+            title = str(entry.get("title", "")).strip()
+            if not tag or not author or not title:
+                continue
+
+            year_text = str(entry.get("year", ""))
+            year = int(year_text) if year_text.isdigit() else None
+            categories = [
+                category.strip()
+                for category in str(entry.get("keywords", "")).split(",")
+                if category.strip()
+            ]
+            status = self.database.add_reference(
+                reftype=str(entry.get("reftype", "misc")),
+                tag=tag,
+                author=author,
+                title=title,
+                journal=entry.get("journal"),
+                year=year,
+                doi=entry.get("doi"),
+                categories=categories,
+            )
+            if status is None:
+                imported += 1
+
+        self.refresh()
+        self.viewbar.set_categories(
+            [str(row["category"]) for row in self.database.get_categories()]
+        )
+        _ = QMessageBox.information(
+            self, "Import BibTeX", f"Imported {imported} of {len(entries)} references."
+        )
 
     def on_add(self) -> None:
         reftype = self.editor.reftype_input.text().strip()
