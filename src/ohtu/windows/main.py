@@ -207,7 +207,7 @@ class MainWindow(QMainWindow):
         journal = (self.editor.journal_input.get_value() or "").strip()
         doi = (self.editor.doi_input.get_value() or "").strip()
         year = self.editor.year_input.get_value()
-        categories = (self.editor.categories_input.get_value() or "").strip()
+        categories = [c.strip() for c in (self.editor.categories_input.get_value() or "").split(",") if c.strip()]
 
         missing: list[str] = [
             name
