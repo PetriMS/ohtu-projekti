@@ -19,6 +19,7 @@ from modules.bibtex import BibTeXHandler
 from ohtu.ui.source import Source
 from ohtu.ui.editbar import EditBar 
 from ohtu.ui.viewbar import ViewBar 
+from ohtu.ui.doi_import import import_doi
 from ohtu.ui.sourceeditor import SourceEditor 
 from ohtu.ui.sourceviewer import SourceViewer 
 
@@ -89,6 +90,8 @@ class MainWindow(QMainWindow):
         _ = export_action.triggered.connect(self.on_export)
         import_action = QAction("Import", self)
         _ = import_action.triggered.connect(self.on_import)
+        import_doi_action = QAction("Import from DOI", self)
+        _ = import_doi_action.triggered.connect(self.on_doi_import)
         about_action = QAction("About", self)
         _ = about_action.triggered.connect(self.on_about)
         self.dark_theme_action = QAction("Dark theme", self)
@@ -96,6 +99,7 @@ class MainWindow(QMainWindow):
         _ = self.dark_theme_action.toggled.connect(self.set_dark_theme)
 
         file_menu.addAction(import_action)
+        file_menu.addAction(import_doi_action)
         file_menu.addAction(export_action)
         view_menu.addAction(self.dark_theme_action)
 
@@ -154,6 +158,9 @@ class MainWindow(QMainWindow):
     
         bibtext: str = self.handler.create_bibtex_data(self.database.get_references())
         self.handler.save_to_file(bibtext, path)
+
+    def on_doi_import(self) -> None:
+        import_doi(self)
 
     def on_import(self) -> None:
         path, _ = QFileDialog.getOpenFileName(
