@@ -13,17 +13,20 @@ class Collector[W: QWidget](ABC):
         self.checkbox: QCheckBox | None = None
 
         horizontal = QHBoxLayout()
+        horizontal.setSpacing(8)
 
-        if required:
+        if not required:
             self.checkbox = QCheckBox()
             _ = self.checkbox.toggled.connect(self.disable)
             horizontal.addWidget(self.checkbox)
 
-        horizontal.addWidget(self.collector)
+        horizontal.addWidget(self.collector, stretch=1)
 
         vertical = QVBoxLayout(self.widget)
+        vertical.setContentsMargins(0, 0, 0, 0)
+        vertical.setSpacing(2)
         vertical.setAlignment(Qt.AlignmentFlag.AlignTop)
-        vertical.addWidget(QLabel(name))
+        vertical.addWidget(QLabel(f"{name} - mandatory" if required else name))
         vertical.addLayout(horizontal)
 
     def disable(self, disabled: bool) -> None:

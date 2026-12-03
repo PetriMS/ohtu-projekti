@@ -1,4 +1,4 @@
-from PyQt6.QtCore import QDate, QTimer
+from PyQt6.QtCore import QTimer
 from PyQt6.QtWidgets import QApplication, QMessageBox
 
 from modules.bibtex import BibTeXHandler
@@ -27,12 +27,12 @@ class robot_library:
         self.window.refresh()
 
     def add_book(self, tag, author, title):
-        self.window.editor.reftype_input.setText("book")
-        self.window.editor.tag_input.setText(tag)
-        self.window.editor.author_input.setText(author)
-        self.window.editor.title_input.setText(title)
-        self.window.editor.year_input.setDate(QDate(2024, 1, 1))
-        self.window.editor.doi_input.setText(f"{tag}.example")
+        self.window.editor.reftype_input.set_value("book")
+        self.window.editor.tag_input.set_value(tag)
+        self.window.editor.author_input.set_value(author)
+        self.window.editor.title_input.set_value(title)
+        self.window.editor.year_input.set_value(2024)
+        self.window.editor.doi_input.set_value(f"{tag}.example")
         QTimer.singleShot(0, self._dismiss_validation_dialog)
         self.window.editbar.add_button.click()
         self.app.processEvents()
