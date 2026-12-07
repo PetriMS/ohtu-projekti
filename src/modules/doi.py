@@ -47,7 +47,7 @@ class DOIHandler:
         return bool(re.fullmatch(r"10\.\d{4,9}/\S+", doi))
 
 
-if __name__ == "__main__":
+if __name__ == "__main__":  # pragma: no cover
     from modules.bibtex import BibTeXHandler
     from modules.io_handler import IOHandler
     doi_handler = DOIHandler()
