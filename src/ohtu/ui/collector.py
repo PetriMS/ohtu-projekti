@@ -2,8 +2,8 @@ from abc import ABC, abstractmethod
 from datetime import date
 from typing import final, override
 
-from PyQt6.QtCore import QDate, Qt
-from PyQt6.QtWidgets import QCheckBox, QDateEdit, QHBoxLayout, QLabel, QLineEdit, QVBoxLayout, QWidget, QPlainTextEdit
+from PyQt6.QtCore import Qt
+from PyQt6.QtWidgets import QCheckBox, QHBoxLayout, QLabel, QLineEdit, QSpinBox, QVBoxLayout, QWidget, QPlainTextEdit
 
 
 class Collector[W: QWidget](ABC):
@@ -63,24 +63,29 @@ class TextCollector(Collector[QLineEdit]):
     def get_value(self) -> str | None:
         return self.collector.text() if self.collector.isEnabled() else None
 
+# Miinusarvot teoriassa mahdollisia, joten pidetään ne sallittuina.
+# Esimerkiksi mespotanian aikaiset historialliset lähteet.
+class YearCollector(Collector[QSpinBox]):
 
-@final
-class YearCollector(Collector[QDateEdit]):
     def __init__(self, name: str, required: bool = False) -> None:
-        super().__init__(QDateEdit(), name, required)
-        self.collector.setDisplayFormat("yyyy")
-        self.collector.setCalendarPopup(True)
+        super().__init__(QSpinBox(), name, required)
+
+        current_year = date.today().year
+
+        self.collector.setRange(-999999, 2500)
+        self.collector.setValue(current_year)
         self.collector.setAlignment(Qt.AlignmentFlag.AlignTop)
+
         self.set_value(None)
 
     @override
     def set_value(self, value: str | int | None) -> None:
         year = date.today().year if value is None else int(value)
-        self.collector.setDate(QDate(year, 1, 1))
+        self.collector.setValue(year)
 
     @override
     def get_value(self) -> int | None:
-        return self.collector.date().year() if self.collector.isEnabled() else None
+        return self.collector.value() if self.collector.isEnabled() else None
 
 
 @final

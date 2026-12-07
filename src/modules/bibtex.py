@@ -97,7 +97,7 @@ class BibTeXHandler:
 
 
 # Testi kehitysympäristössä
-if __name__ == "__main__":
+if __name__ == "__main__":  # pragma: no cover
     # from modules.database import OhtuDatabase
     # db = OhtuDatabase()
     io = IOHandler()
