@@ -6,6 +6,9 @@ Ohjelmistotuotanto-kurssin miniprojekti, ryhmä 6
 
 Unit-test coverage (`src/modules`): **100%** [HTML report from the latest CI run](https://github.com/xNPx3/ohtu-projekti/actions/workflows/main.yml?query=branch%3Amain)
 
+## Raportti
+[Linkki](https://docs.google.com/document/d/1k_KeQrrEp2cJIk9u6T15kFi8-6t3KH_nMXC7qcdnBaA/edit?usp=sharing)
+
 ## Sovelluksen käyttö
 
 ![UI_kuva](UI_kuvat/UI_tavoite.png)
@@ -60,7 +63,3 @@ uv run init_database
 ```
 
 ![Database_kuva](UI_kuvat/Database_parempi.png)
-
-## Backlog
-
-https://docs.google.com/spreadsheets/d/1CUKP8nsRdaTxp9El2b2zLZC0YImahDFkzQHll-x9INw/edit?gid=0#gid=0
