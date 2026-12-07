@@ -8,7 +8,7 @@ def import_doi(self):
     """
 
     doi_handler = DOIHandler()
-    url, ok = QInputDialog.getText(self, "Import from DOI", "Enter DOI URL:")
+    url, ok = QInputDialog.getText(self, "Import from DOI", "Enter DOI URL, from doi.org/:")
     if not ok:
         return
 
