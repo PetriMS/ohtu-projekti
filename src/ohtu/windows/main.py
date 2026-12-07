@@ -184,37 +184,41 @@ class MainWindow(QMainWindow):
         self.import_data(data)
 
     def import_data(self, data: str) -> None:
+        HANDLED_FIELDS = {"id", "reftype", "tag", "author", "title", "journal", "year", "doi", "keywords"}
+
         entries = self.handler.import_bibtex_data(data)
         imported = 0
         for entry in entries:
-            tag = str(entry.get("tag", "")).strip()
-            author = str(entry.get("author", "")).strip()
-            title = str(entry.get("title", "")).strip()
+            fields = {str(key).lower(): value for key, value in entry.items()}
+
+            tag = str(fields.get("tag", "")).strip()
+            author = str(fields.get("author", "")).strip()
+            title = str(fields.get("title", "")).strip()
             if not tag or not author or not title:
                 continue
 
-            year_text = str(entry.get("year", ""))
+            year_text = str(fields.get("year", ""))
             year = int(year_text) if year_text.isdigit() else None
             categories = [
                 category.strip()
-                for category in str(entry.get("keywords", "")).split(",")
+                for category in str(fields.get("keywords", "")).split(",")
                 if category.strip()
             ]
 
             # All the other details
             details = ""
-            for field in entry.keys():
-                if field not in ["id", "reftype", "tag", "author", "title", "journal", "year", "doi", "keywords"]:
-                    details += f"{str(field)}={entry.get(field, "None")},\n"
+            for field, value in entry.items():
+                if str(field).lower() not in HANDLED_FIELDS:
+                    details += f"{field}={value},\n"
 
             status = self.database.add_reference(
-                reftype=str(entry.get("reftype", "misc")),
+                reftype=str(fields.get("reftype", "misc")),
                 tag=tag,
                 author=author,
                 title=title,
-                journal=entry.get("journal"),
+                journal=fields.get("journal"),
                 year=year,
-                doi=entry.get("doi"),
+                doi=fields.get("doi"),
                 details=details,
                 categories=categories,
             )
