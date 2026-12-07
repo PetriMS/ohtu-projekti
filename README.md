@@ -3,7 +3,6 @@
 Ohjelmistotuotanto-kurssin miniprojekti, ryhmä 6
 
 [![CI](https://github.com/xNPx3/ohtu-projekti/actions/workflows/main.yml/badge.svg)](https://github.com/xNPx3/ohtu-projekti/actions/workflows/main.yml)
-
 [![codecov](https://codecov.io/gh/xNPx3/ohtu-projekti/graph/badge.svg?token=L3MEWVPAWT)](https://codecov.io/gh/xNPx3/ohtu-projekti)
 
 ## Raportti
