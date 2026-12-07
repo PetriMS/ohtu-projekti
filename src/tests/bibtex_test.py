@@ -42,6 +42,24 @@ class TestBibTeXHandler(TestCase):
 
         self.assertEqual(result, "")
 
+    def test_create_bibtex_data_includes_details_and_skips_empty_parts(self):
+        result = self.handler.create_bibtex_data([{
+            "id": 1, "reftype": "book", "tag": "details", "details": "a=1, invalid, b = 2=3, ,"
+        }])
+        self.assertIn("a = {1}", result)
+        self.assertIn("b = {2=3}", result)
+        self.assertNotIn("details =", result)
+
+    def test_import_bibtex_data_parses_entries_and_fields(self):
+        result = self.handler.import_bibtex_data("@book{key, title={A title}, year=2024}\n@article{next, author={An Author}}")
+        self.assertEqual(result, [
+            {"tag": "key", "reftype": "book", "title": "A title", "year": "2024"},
+            {"tag": "next", "reftype": "article", "author": "An Author"},
+        ])
+
+    def test_import_bibtex_data_with_no_entries(self):
+        self.assertEqual(self.handler.import_bibtex_data(""), [])
+
     def test_save_to_file_delegates_to_io_handler(self):
         io_handler = Mock(spec=IOHandler)
         handler = BibTeXHandler(io_handler)
