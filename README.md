@@ -4,7 +4,7 @@ Ohjelmistotuotanto-kurssin miniprojekti, ryhmä 6
 
 [![CI](https://github.com/xNPx3/ohtu-projekti/actions/workflows/main.yml/badge.svg)](https://github.com/xNPx3/ohtu-projekti/actions/workflows/main.yml)
 
-Unit-test coverage (`src/modules`): **61%** · [HTML report from the latest CI run](https://github.com/xNPx3/ohtu-projekti/actions/workflows/main.yml?query=branch%3Amain)
+[![codecov](https://codecov.io/gh/xNPx3/ohtu-projekti/graph/badge.svg?token=L3MEWVPAWT)](https://codecov.io/gh/xNPx3/ohtu-projekti)
 
 ## Sovelluksen käyttö
 
