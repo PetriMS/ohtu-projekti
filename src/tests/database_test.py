@@ -182,3 +182,45 @@ def test_schema_setup_cleans_legacy_dangling_links(database):
 
     assert database.get_used_category_names() == []
     assert database.get_categories_for_reference(database.get_references()[0]["id"]) == []
+
+
+def test_category_linking_and_queries_by_id_name_and_reference(database):
+    add_reference(database, categories=["science", "science", "books"])
+    add_reference(database, tag="second", doi=None)
+    [reference, second] = database.get_references()
+    categories = database.get_categories()
+    science = next(row for row in categories if row["category"] == "science")
+
+    database.add_category("science")
+    database.add_category_to_reference(reference["id"], science["id"])
+    database.add_category_to_reference_by_name("second", "science")
+    database.add_category_to_reference_by_name("missing", "science")
+
+    assert {row["tag"] for row in database.get_references_by_category(science["id"])} == {"test-key", "second"}
+    assert {row["tag"] for row in database.get_references_by_category_name("science")} == {"test-key", "second"}
+    assert {row["category"] for row in database.get_categories_for_reference(reference["id"])} == {"science", "books"}
+    assert database.get_categories_for_reference(second["id"])[0]["category"] == "science"
+    assert database.get_used_category_names() == ["science", "books"]
+    assert database.get_references_by_category(999) == []
+    assert database.get_references_by_category_name("absent") == []
+
+
+def test_update_categories_only_when_requested_and_only_for_existing_reference(database):
+    add_reference(database, categories=["old"])
+    reference_id = database.get_references()[0]["id"]
+    database.update_reference(reference_id, "book", "test-key", "Author", "Title", None, None, None)
+    assert [row["category"] for row in database.get_categories_for_reference(reference_id)] == ["old"]
+
+    database.update_reference(reference_id, "book", "test-key", "Author", "Title", None, None, None, categories=[])
+    assert database.get_categories_for_reference(reference_id) == []
+    assert database.get_used_category_names() == []
+    database.update_reference(999, "book", "missing", "Author", "Title", None, None, None, categories=["unused"])
+    assert database.get_categories_for_reference(999) == []
+
+
+def test_category_foreign_keys_and_duplicate_tag_errors(database):
+    add_reference(database)
+    with pytest.raises(Exception):
+        database.add_category_to_reference(999, 999)
+    error = database.add_reference("book", "test-key", "Author", "Title", None, None, None)
+    assert error is not None and "UNIQUE constraint failed" in error

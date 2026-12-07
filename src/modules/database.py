@@ -256,7 +256,7 @@ def init_database() -> None:
 
 # Kommentoikaa pois, näin testausta varten
 # """
-if __name__ == "__main__":
+if __name__ == "__main__":  # pragma: no cover
     db = OhtuDatabase()
     db.create_table()
     db.add_reference(
